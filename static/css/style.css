@@ -80,7 +80,7 @@ body.dark-mode {
    ============================================================================ */
 
 .navbar {
-    background: white;
+    background: var(--primary-color);
     box-shadow: var(--shadow-md);
     position: sticky;
     top: 0;
@@ -88,8 +88,19 @@ body.dark-mode {
     transition: var(--transition);
 }
 
+.navbar a,
+.navbar .nav-link,
+.navbar .navbar-brand,
+.navbar .navbar-toggler-icon {
+    color: white !important;
+}
+
+.navbar .nav-link:hover {
+    color: #e2e8f0 !important;
+}
+
 body.dark-mode .navbar {
-    background: #1f2937;
+    background: var(--primary-dark);
     border-bottom: 1px solid #374151;
 }
 

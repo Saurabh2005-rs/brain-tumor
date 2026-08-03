@@ -13,12 +13,12 @@ const loadingSpinner = document.getElementById('loadingSpinner');
 const resultsContainer = document.getElementById('resultsContainer');
 const errorMessage = document.getElementById('errorMessage');
 const errorText = document.getElementById('errorText');
-const statusBadge = document.getElementById('statusBadge');
 const modelStatus = document.getElementById('modelStatus');
 const historyContainer = document.getElementById('historyContainer');
 const refreshHistoryBtn = document.getElementById('refreshHistoryBtn');
 const clearHistoryBtn = document.getElementById('clearHistoryBtn');
-const themeToggle = document.getElementById('themeToggle');
+const patientNameInput = document.getElementById('patientName');
+const patientAgeInput = document.getElementById('patientAge');
 
 let selectedFile = null;
 
@@ -27,11 +27,6 @@ let selectedFile = null;
 // ============================================================================
 
 document.addEventListener('DOMContentLoaded', async () => {
-    console.log('🧠 Brain Tumor Detection App Initialized');
-    
-    // Initialize theme
-    initTheme();
-    
     // Check API status
     await checkApiStatus();
     
@@ -41,36 +36,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Load history
     await loadHistory();
 });
-
-// ============================================================================
-// THEME TOGGLE
-// ============================================================================
-
-function initTheme() {
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    if (savedTheme === 'dark') {
-        document.body.classList.add('dark-mode');
-        updateThemeIcon();
-    }
-}
-
-themeToggle.addEventListener('click', () => {
-    document.body.classList.toggle('dark-mode');
-    const isDark = document.body.classList.contains('dark-mode');
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    updateThemeIcon();
-});
-
-function updateThemeIcon() {
-    const icon = themeToggle.querySelector('i');
-    if (document.body.classList.contains('dark-mode')) {
-        icon.classList.remove('fa-moon');
-        icon.classList.add('fa-sun');
-    } else {
-        icon.classList.remove('fa-sun');
-        icon.classList.add('fa-moon');
-    }
-}
 
 // ============================================================================
 // API STATUS
@@ -83,15 +48,17 @@ async function checkApiStatus() {
         
         const statusElement = document.getElementById('modelStatus');
         if (data.model_loaded) {
-            statusElement.innerHTML = '<i class="fas fa-check-circle"></i> Model Ready (Production)';
-            statusElement.parentElement.classList.add('ready');
+            statusElement.innerText = 'System Ready';
+            statusElement.classList.remove('demo');
+            statusElement.classList.add('ready');
         } else {
-            statusElement.innerHTML = '<i class="fas fa-flask"></i> Demo Mode (No Model)';
-            statusElement.parentElement.classList.add('demo');
+            statusElement.innerText = 'Demo mode - analysis only';
+            statusElement.classList.remove('ready');
+            statusElement.classList.add('demo');
         }
     } catch (error) {
         console.error('Error checking API status:', error);
-        modelStatus.innerHTML = '<i class="fas fa-exclamation-circle"></i> Connection Error';
+        modelStatus.innerText = 'Connection Error';
     }
 }
 
@@ -149,19 +116,19 @@ function handleFileSelect() {
     const file = imageInput.files[0];
     
     if (!file) {
-        showError('No file selected');
+        showError(t('errorNoFile'));
         return;
     }
     
     // Validate file type
     if (!file.type.startsWith('image/')) {
-        showError('Please select a valid image file');
+        showError(t('errorInvalidFile'));
         return;
     }
     
     // Validate file size (16MB)
     if (file.size > 16 * 1024 * 1024) {
-        showError('File size exceeds 16 MB limit');
+        showError(t('errorFileSize'));
         return;
     }
     
@@ -199,6 +166,14 @@ async function handleAnalyze() {
     
     const formData = new FormData();
     formData.append('file', selectedFile);
+    if (patientNameInput?.value) {
+        formData.append('patient_name', patientNameInput.value.trim());
+        window.patientName = patientNameInput.value.trim();
+    }
+    if (patientAgeInput?.value) {
+        formData.append('patient_age', patientAgeInput.value.trim());
+        window.patientAge = patientAgeInput.value.trim();
+    }
     
     showLoading(true);
     hideError();
@@ -227,13 +202,21 @@ async function handleAnalyze() {
 }
 
 function displayResults(result) {
-    const isTumor = result.is_tumor;
-    const className = isTumor ? 'tumor' : 'no-tumor';
-    const icon = isTumor ? '⚠️' : '✅';
+    const className = result.is_tumor ? 'tumor' : 'no-tumor';
     
     // Handle multi-class predictions
     const tumorType = result.tumor_type || 'Unknown';
     const allPredictions = result.all_predictions || {};
+    const patientName = result.patient_name || window.patientName || '';
+    const patientAge = result.patient_age || window.patientAge || '';
+    const confidence = Math.min(100, Math.max(0, Number(result.confidence) || 0));
+    result.confidence = confidence.toFixed(2);
+    const patientSummary = patientName || patientAge ? `
+                <div class="patient-summary" style="margin-bottom: 20px; padding: 18px; background: rgba(255,255,255,0.85); border-radius: 10px; border: 1px solid rgba(0,0,0,0.08);">
+                    ${patientName ? `<div><strong>${t('patientNameLabel')}:</strong> ${patientName}</div>` : ''}
+                    ${patientAge ? `<div><strong>${t('patientAgeLabel')}:</strong> ${patientAge}</div>` : ''}
+                </div>
+            ` : '';
     
     const predictionsHTML = Object.entries(allPredictions).map(([tumorClass, probability]) => {
         const percentage = typeof probability === 'number' ? probability : (probability * 100).toFixed(2);
@@ -254,9 +237,10 @@ function displayResults(result) {
         <div class="results-container fade-in">
             <div class="result-card ${className}">
                 <div class="result-title ${className}">
-                    ${icon} ${result.prediction}
+                    ${result.prediction}
                 </div>
                 
+                ${patientSummary}
                 <div style="margin: 20px 0; padding: 15px; background: rgba(0,0,0,0.05); border-radius: 8px;">
                     <div style="font-size: 0.9em; color: #666;">Tumor Type</div>
                     <div style="font-size: 1.5em; font-weight: bold; color: #667eea; margin-top: 5px;">
@@ -267,7 +251,7 @@ function displayResults(result) {
                 <div class="confidence-bar">
                     <div class="confidence-label">
                         <span data-i18n="confidenceLabel">Confidence Level</span>
-                        <span>${result.confidence}%</span>
+                        <span>${confidence}%</span>
                     </div>
                     <div class="progress-bar">
                         <div class="progress-fill" style="width: 0%;"></div>
@@ -294,14 +278,14 @@ function displayResults(result) {
                 
                 <div style="margin-top: 25px; display: flex; gap: 10px; flex-wrap: wrap;">
                     <button class="btn btn-primary" onclick="downloadReport()">
-                        <i class="fas fa-download"></i> <span data-i18n="downloadReportBtn">Download Report</span>
+                        <span data-i18n="downloadReportBtn">Download Report</span>
                     </button>
                     <button class="btn btn-secondary" onclick="shareResult()">
-                        <i class="fas fa-share-alt"></i> Share Result
+                        Share Result
                     </button>
                 </div>
                 
-                ${result.demo_mode ? '<p style="margin-top: 15px; font-size: 0.9em; opacity: 0.8;">⚠️ Demo mode - results are for demonstration only</p>' : ''}
+                ${result.demo_mode ? '<p style="margin-top: 15px; font-size: 0.9em; opacity: 0.8;">Demo mode - results are for demonstration only</p>' : ''}
             </div>
         </div>
     `;
@@ -348,11 +332,9 @@ function displayHistory(history) {
         const date = new Date(item.timestamp);
         const timeString = date.toLocaleString();
         const className = item.is_tumor ? 'tumor' : 'no-tumor';
-        const icon = item.is_tumor ? '⚠️' : '✅';
-        
         return `
             <div class="history-card ${className} fade-in">
-                <div class="history-prediction">${icon} ${item.prediction}</div>
+                <div class="history-prediction">${item.prediction}</div>
                 <div class="history-confidence">
                     Confidence: <strong>${item.confidence}%</strong>
                 </div>
@@ -366,7 +348,7 @@ function displayHistory(history) {
                         <div class="stat-label" style="font-size: 0.75em;">No Tumor</div>
                     </div>
                 </div>
-                <div class="history-time">🕐 ${timeString}</div>
+                <div class="history-time">${timeString}</div>
             </div>
         `;
     }).join('');
@@ -380,49 +362,50 @@ function displayHistory(history) {
 
 async function downloadReport() {
     if (!window.currentResult) {
-        showError('No result to download');
+        showError(t('errorNoResult'));
         return;
     }
-    
-    try {
-        showLoading(true);
-        
-        const response = await fetch('/api/report', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                result: window.currentResult,
-                filepath: window.currentImagePath
-            })
-        });
-        
-        if (!response.ok) {
+
+    const payload = {
+        result: window.currentResult,
+        filepath: window.currentImagePath
+    };
+    if (window.patientName) payload.patient_name = window.patientName;
+    if (window.patientAge) payload.patient_age = window.patientAge;
+
+    const response = await fetch('/api/report', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+        let errorMessage = 'Failed to generate report';
+        const contentType = response.headers.get('Content-Type') || '';
+        if (contentType.includes('application/json')) {
             const error = await response.json();
-            showError(error.error || 'Failed to generate report');
-            showLoading(false);
-            return;
+            errorMessage = error.error || error.message || errorMessage;
+        } else {
+            const text = await response.text();
+            errorMessage = text || errorMessage;
         }
-        
-        // Download PDF
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Brain_Tumor_Report_${new Date().getTime()}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        
-        showLoading(false);
-        showNotification('Report downloaded successfully!');
-    } catch (error) {
-        showLoading(false);
-        showError(`Error: ${error.message}`);
-        console.error('Report download error:', error);
+        showError(errorMessage);
+        return;
     }
+
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Brain_Tumor_Report_${new Date().getTime()}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showNotification(t('successReportDownloaded'));
 }
 
 function shareResult() {
@@ -438,7 +421,7 @@ function shareResult() {
     } else {
         // Fallback: Copy to clipboard
         navigator.clipboard.writeText(text).then(() => {
-            showNotification('Result copied to clipboard!');
+            showNotification(t('successCopied'));
         });
     }
 }
@@ -451,6 +434,10 @@ function handleClear() {
     selectedFile = null;
     imageInput.value = '';
     previewContainer.style.display = 'none';
+    if (patientNameInput) patientNameInput.value = '';
+    if (patientAgeInput) patientAgeInput.value = '';
+    window.patientName = '';
+    window.patientAge = '';
     clearResults();
     analyzeBtn.disabled = true;
 }
@@ -473,9 +460,9 @@ async function handleClearHistory() {
         
         if (response.ok) {
             historyContainer.innerHTML = '<p class="no-data">No predictions yet</p>';
-            showNotification('History cleared successfully!');
+            showNotification(t('successHistoryCleared'));
         } else {
-            showError('Failed to clear history');
+            showError(t('errorHistoryClearFailed'));
         }
     } catch (error) {
         showError(`Error: ${error.message}`);
@@ -509,7 +496,7 @@ function hideError() {
 function showNotification(message) {
     const alertDiv = document.createElement('div');
     alertDiv.className = 'alert alert-success fade-in';
-    alertDiv.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+    alertDiv.textContent = message;
     
     document.body.appendChild(alertDiv);
     

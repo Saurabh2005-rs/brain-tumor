@@ -324,6 +324,8 @@ def api_predict():
         # Add metadata
         result['filename'] = filename
         result['filepath'] = filepath
+        result['patient_name'] = request.form.get('patient_name', '')
+        result['patient_age'] = request.form.get('patient_age', '')
         
         # Save to history
         save_prediction_to_history(result)
@@ -373,34 +375,62 @@ def api_heatmap():
 def api_report():
     """Generate and download enhanced PDF report with heatmap"""
     try:
-        data = request.get_json()
-        result = data.get('result')
+        if not PDF_GEN_AVAILABLE or not PDF_AVAILABLE:
+            return jsonify({'error': 'PDF generation is not available on this server'}), 503
+
+        data = {}
+
+        if request.is_json:
+            data = request.get_json(silent=True) or {}
+        elif request.form:
+            data = request.form.to_dict(flat=True)
+        else:
+            raw = request.get_data(as_text=True)
+            if raw:
+                try:
+                    data = json.loads(raw) or {}
+                except Exception:
+                    data = {}
+
+        if isinstance(data, dict) and 'result' in data and isinstance(data['result'], str):
+            try:
+                data['result'] = json.loads(data['result'])
+            except Exception:
+                pass
+
+        result = data.get('result') if isinstance(data, dict) else None
         image_path = data.get('filepath')
         heatmap_path = data.get('heatmap_path')
-        
+        patient_name = data.get('patient_name')
+        patient_age = data.get('patient_age')
+
         if not result:
             return jsonify({'error': 'No result provided'}), 400
-        
+
+        if patient_name:
+            result['patient_name'] = patient_name
+        if patient_age:
+            result['patient_age'] = patient_age
+
         # Generate PDF
-        pdf_path = generate_pdf_report(
+        pdf_result = generate_pdf_report(
             prediction_result=result,
             image_path=image_path,
             heatmap_path=heatmap_path,
             output_path=None
         )
-        
-        if not pdf_path or not os.path.exists(pdf_path):
+
+        if not pdf_result:
             return jsonify({'error': 'Failed to generate PDF'}), 500
-        
-        logger.info(f"PDF report generated: {pdf_path}")
-        
+
+        logger.info("PDF report generated successfully")
+
         return send_file(
-            pdf_path,
+            pdf_result,
             mimetype='application/pdf',
             as_attachment=True,
             download_name=f"report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-        ), 200
-    
+        )
     except Exception as e:
         logger.error(f"Report API error: {e}")
         return jsonify({'error': str(e)}), 500

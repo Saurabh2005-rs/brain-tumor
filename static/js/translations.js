@@ -14,15 +14,15 @@ const translations = {
 
         // Disclaimer
         disclaimerTitle: 'DISCLAIMER:',
-        disclaimerText: 'This is an AI-assisted analysis tool and NOT a medical diagnosis. Always consult qualified medical professionals for official diagnosis and treatment recommendations.',
+        disclaimerText: 'This is an analysis tool and NOT a medical diagnosis. Always consult qualified medical professionals for official diagnosis and treatment recommendations.',
 
         // Hero Section
-        heroTitle: '🧠 AI-Powered Brain Tumor Detection',
-        heroSubtitle: 'Advanced deep learning analysis for MRI imaging',
-        heroDescription: 'Upload your MRI scan for instant AI-powered tumor detection',
+        heroTitle: 'Brain Tumor Detection',
+        heroSubtitle: 'Professional evaluation and reporting',
+        heroDescription: 'Provide patient details and upload an image for analysis',
 
         // Upload Section
-        uploadTitle: 'Upload MRI Image',
+        uploadTitle: 'Upload Image',
         statusChecking: 'Checking model status...',
         dragDropText: 'Drag & Drop Image Here',
         dragDropSubtext: 'or click to select',
@@ -31,6 +31,12 @@ const translations = {
         analyzeBtn: 'Analyze Image',
         clearBtn: 'Clear',
         analyzingText: 'Analyzing image...',
+
+        patientInfoTitle: 'Patient Details',
+        patientNameLabel: 'Patient Name',
+        patientNamePlaceholder: 'Enter patient name',
+        patientAgeLabel: 'Age',
+        patientAgePlaceholder: 'Enter age',
 
         // Results
         resultsTitle: 'Analysis Results',
@@ -59,7 +65,7 @@ const translations = {
         apiDocs: 'Full API documentation in JSON',
 
         // Footer
-        footerDisclaimer: '⚠️ For medical diagnosis, always consult with healthcare professionals',
+        footerDisclaimer: 'For medical diagnosis, always consult with healthcare professionals',
 
         // Error messages
         errorNoFile: 'No file selected. Please upload an image.',
@@ -72,6 +78,11 @@ const translations = {
         // Success messages
         successAnalyzed: 'Analysis completed successfully!',
         successReportDownloaded: 'PDF report downloaded successfully!',
+        successCopied: 'Result copied to clipboard!',
+        successHistoryCleared: 'History cleared successfully!',
+        errorNoResult: 'No result to download.',
+        errorHistoryClearFailed: 'Failed to clear history.',
+        errorFileSize: 'File size exceeds 16 MB limit.',
     },
     hi: {
         // Navigation
@@ -83,15 +94,15 @@ const translations = {
 
         // Disclaimer
         disclaimerTitle: 'अस्वीकरण:',
-        disclaimerText: 'यह एक AI-सहायता प्राप्त विश्लेषण उपकरण है और चिकित्सा निदान नहीं है। आधिकारिक निदान और उपचार सिफारिशों के लिए हमेशा योग्य चिकित्सा पेशेवरों से परामर्श लें।',
+        disclaimerText: 'यह एक विश्लेषण उपकरण है और चिकित्सा निदान नहीं है। आधिकारिक निदान और उपचार सिफारिशों के लिए हमेशा योग्य चिकित्सा पेशेवरों से परामर्श लें।',
 
         // Hero Section
-        heroTitle: '🧠 एआई-संचालित ब्रेन ट्यूमर डिटेक्शन',
-        heroSubtitle: 'MRI इमेजिंग के लिए उन्नत गहन शिक्षा विश्लेषण',
-        heroDescription: 'तुरंत एआई-संचालित ट्यूमर डिटेक्शन के लिए अपनी MRI स्कैन अपलोड करें',
+        heroTitle: 'ब्रेन ट्यूमर डिटेक्शन',
+        heroSubtitle: 'पेशेवर मूल्यांकन और रिपोर्टिंग',
+        heroDescription: 'विश्लेषण के लिए रोगी विवरण प्रदान करें और एक इमेज अपलोड करें',
 
         // Upload Section
-        uploadTitle: 'MRI इमेज अपलोड करें',
+        uploadTitle: 'इमेज अपलोड करें',
         statusChecking: 'मॉडल स्थिति जांच रहे हैं...',
         dragDropText: 'यहाँ ड्रैग और ड्रॉप इमेज',
         dragDropSubtext: 'या चुनने के लिए क्लिक करें',
@@ -100,6 +111,12 @@ const translations = {
         analyzeBtn: 'इमेज का विश्लेषण करें',
         clearBtn: 'साफ करें',
         analyzingText: 'इमेज का विश्लेषण जारी है...',
+
+        patientInfoTitle: 'रोगी विवरण',
+        patientNameLabel: 'रोगी का नाम',
+        patientNamePlaceholder: 'रोगी का नाम दर्ज करें',
+        patientAgeLabel: 'आयु',
+        patientAgePlaceholder: 'आयु दर्ज करें',
 
         // Results
         resultsTitle: 'विश्लेषण परिणाम',
@@ -128,7 +145,7 @@ const translations = {
         apiDocs: 'JSON में पूर्ण API प्रलेखन',
 
         // Footer
-        footerDisclaimer: '⚠️ चिकित्सा निदान के लिए, हमेशा स्वास्थ्य सेवा प्रदाताओं से परामर्श लें',
+        footerDisclaimer: 'चिकित्सा निदान के लिए, हमेशा स्वास्थ्य सेवा प्रदाताओं से परामर्श लें',
 
         // Error messages
         errorNoFile: 'कोई फ़ाइल चयनित नहीं। कृपया एक इमेज अपलोड करें।',
@@ -141,6 +158,11 @@ const translations = {
         // Success messages
         successAnalyzed: 'विश्लेषण सफलतापूर्वक पूर्ण हुआ!',
         successReportDownloaded: 'PDF रिपोर्ट सफलतापूर्वक डाउनलोड हुई!',
+        successCopied: 'परिणाम क्लिपबोर्ड में कॉपी हो गया!',
+        successHistoryCleared: 'इतिहास सफलतापूर्वक साफ़ किया गया!',
+        errorNoResult: 'डाउनलोड करने के लिए कोई परिणाम नहीं है।',
+        errorHistoryClearFailed: 'इतिहास साफ़ करने में विफल।',
+        errorFileSize: 'फ़ाइल का आकार 16 एमबी सीमा से अधिक है।',
     }
 };
 
@@ -174,6 +196,12 @@ function updateAllTranslations() {
         const key = element.getAttribute('data-i18n');
         if (translations[currentLanguage][key]) {
             element.textContent = translations[currentLanguage][key];
+        }
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+        const key = element.getAttribute('data-i18n-placeholder');
+        if (translations[currentLanguage][key]) {
+            element.placeholder = translations[currentLanguage][key];
         }
     });
 }

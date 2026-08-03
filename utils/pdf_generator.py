@@ -77,13 +77,13 @@ def generate_pdf_report(prediction_result, image_path, heatmap_path=None, output
     story = []
     
     # Title
-    story.append(Paragraph("🧠 Brain Tumor Detection Report", title_style))
+    story.append(Paragraph("Brain Tumor Detection Report", title_style))
     story.append(Spacer(1, 0.2 * inch))
     
     # Disclaimer
     disclaimer_text = """
-    <b>⚠️ DISCLAIMER:</b> This is an AI-assisted analysis tool and <b>NOT</b> a medical diagnosis. 
-    Please consult a qualified radiologist or medical professional for official diagnosis and treatment recommendations.
+    <b>DISCLAIMER:</b> This report is for informational purposes only and is not a clinical diagnosis. 
+    Please consult a qualified medical professional for any official diagnosis or treatment recommendation.
     """
     story.append(Paragraph(disclaimer_text, styles['Normal']))
     story.append(Spacer(1, 0.2 * inch))
@@ -93,8 +93,30 @@ def generate_pdf_report(prediction_result, image_path, heatmap_path=None, output
     story.append(Paragraph(f"<b>Report Generated:</b> {report_date}", normal_style))
     story.append(Spacer(1, 0.1 * inch))
     
+    # Patient Information
+    story.append(Paragraph("Patient Information", heading_style))
+    patient_name = prediction_result.get('patient_name', '')
+    patient_age = prediction_result.get('patient_age', '')
+    patient_data = [
+        ['Patient Name', patient_name or 'N/A'],
+        ['Age', patient_age or 'N/A'],
+    ]
+    patient_table = Table(patient_data, colWidths=[2.5*inch, 3.5*inch])
+    patient_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#e5e7eb')),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 11),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+        ('TOPPADDING', (0, 0), (-1, -1), 12),
+        ('GRID', (0, 0), (-1, -1), 1, colors.grey),
+    ]))
+    story.append(patient_table)
+    story.append(Spacer(1, 0.2 * inch))
+    
     # Prediction Results Section
-    story.append(Paragraph("📊 Analysis Results", heading_style))
+    story.append(Paragraph("Analysis Results", heading_style))
     
     # Create results table
     results_data = [
@@ -169,8 +191,8 @@ def generate_pdf_report(prediction_result, image_path, heatmap_path=None, output
     # Footer
     story.append(Spacer(1, 0.2 * inch))
     footer_text = """
-    <b>Note:</b> This analysis was performed by an AI model trained on MRI images. 
-    AI predictions should always be reviewed by qualified medical professionals before making any clinical decisions.
+    <b>Note:</b> This report is generated from the uploaded image and prediction results. 
+    For formal diagnosis and treatment, please consult a qualified medical professional.
     """
     story.append(Paragraph(footer_text, styles['Normal']))
     
